@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluation | Alderney & Associates</title>
+<style>
+  :root{
+    --primary:#0D224F;
+    --primary-light:#16305e;
+    --accent:#00AEEF;
+    --accent-ink:#076D94;
+    --bg:#F5F7FA;
+    --text:#1F2937;
+    --muted:#51618A;
+    --white:#FFFFFF;
+    --strong:#1A7A4A;
+    --strong-bg:#E8F4EE;
+    --strong-border:#BFE1CE;
+    --partial:#92650B;
+    --partial-bg:#FFF3D6;
+    --poor:#B91C1C;
+    --poor-bg:#FDF3F3;
+    --poor-border:#F6DCDC;
+    --border:#D8DEE8;
+    --radius:12px;
+    --focus:#FFC93C;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Overpass', Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.5;
+  }
+  .app{
+    max-width:760px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--white);
+    display:flex;
+    flex-direction:column;
+  }
+  header.chrome{
+    padding:14px 20px 12px;
+    position:sticky;
+    top:0;
+    background:var(--primary);
+    z-index:10;
+  }
+  .stage-row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:12px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:#C9D6EC;
+    margin-bottom:8px;
+  }
+  .eyebrow{
+    font-family:'Overpass Mono', 'Courier New', monospace;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--accent-ink);
+    margin-bottom:6px;
+  }
+  .segment-track{
+    display:flex;
+    gap:5px;
+  }
+  .segment{
+    flex:1;
+    height:5px;
+    border-radius:3px;
+    background:rgba(255,255,255,0.22);
+    overflow:hidden;
+  }
+  .segment.filled{
+    background:var(--accent);
+  }
+  main{
+    flex:1;
+    padding:24px 20px 100px 20px;
+  }
+  h1{
+    font-size:25px;
+    color:var(--primary);
+    margin:0 0 12px 0;
+    line-height:1.25;
+  }
+  h2{
+    font-size:19px;
+    color:var(--primary);
+    margin:0 0 10px 0;
+  }
+  p{margin:0 0 14px 0;}
+  .card{
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:16px;
+    background:var(--white);
+  }
+  .signal-card{
+    transition:border-color 0.15s ease;
+  }
+  .signal-card:hover{
+    border-color:var(--accent);
+  }
+  .signal-label{
+    font-family:'Overpass Mono', 'Courier New', monospace;
+    font-size:11px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--primary);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .type-tag{
+    display:inline-block;
+    font-family:'Overpass Mono', 'Courier New', monospace;
+    font-size:11px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    font-weight:700;
+    color:var(--accent-ink);
+    border:1px solid var(--accent-ink);
+    border-radius:99px;
+    padding:3px 10px;
+    margin-bottom:10px;
+  }
+  .quote{
+    font-style:italic;
+    font-family:'Lora', Georgia, 'Times New Roman', serif;
+    font-size:16px;
+    color:var(--text);
+    border-left:4px solid var(--accent);
+    padding:18px 20px;
+    margin:0 0 4px 0;
+    background:var(--white);
+    border-radius:var(--radius);
+  }
+  .quote-source{
+    font-family:'Overpass Mono', 'Courier New', monospace;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:var(--primary);
+    padding:0 20px;
+    margin:0 0 18px 0;
+  }
+  .metric-row{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-top:8px;
+  }
+  .metric{
+    font-family:'Overpass Mono', 'Courier New', monospace;
+    font-size:13px;
+    background:var(--bg);
+    border-radius:8px;
+    padding:6px 10px;
+  }
+  .option-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin:16px 0;
+  }
+  button.option{
+    text-align:left;
+    padding:15px 16px;
+    border:1.5px solid var(--border);
+    border-radius:var(--radius);
+    background:var(--white);
+    font-family:inherit;
+    font-size:15px;
+    color:var(--text);
+    cursor:pointer;
+    transition:border-color 0.15s ease, background 0.15s ease;
+  }
+  button.option:hover:not(:disabled){
+    border-color:var(--accent);
+    background:#F2FAFE;
+  }
+  button.option:focus-visible, button.nav-btn:focus-visible, button.icon-btn:focus-visible, button.scenario-card:focus-visible{
+    outline:3px solid var(--focus);
+    outline-offset:2px;
+  }
+  button.option[aria-pressed="true"]{
+    border-color:var(--accent);
+    background:#F2FAFE;
+  }
+  .option-title{
+    font-weight:700;
+    color:var(--primary);
+    display:block;
+    margin-bottom:3px;
+    font-size:15.5px;
+  }
+  .option-detail{
+    font-size:13.5px;
+    color:#4B5768;
+  }
+  .feedback{
+    border-radius:var(--radius);
+    padding:18px 20px;
+    margin:16px 0 6px 0;
+    font-size:14.5px;
+    border:1px solid;
+  }
+  .feedback.strong{background:var(--strong-bg); border-color:var(--strong-border); color:var(--text);}
+  .feedback.partial{background:var(--partial-bg); border-color:#F5DFA0; color:var(--text);}
+  .feedback.poor{background:var(--poor-bg); border-color:var(--poor-border); color:var(--text);}
+  .feedback-tag{
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .feedback.strong .feedback-tag{color:var(--strong);}
+  .feedback.partial .feedback-tag{color:var(--partial);}
+  .feedback.poor .feedback-tag{color:var(--poor);}
+  footer.nav{
+    position:sticky;
+    bottom:0;
+    background:var(--white);
+    border-top:1px solid var(--border);
+    padding:14px 20px;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:10px 12px;
+    max-width:760px;
+    margin:0 auto;
+    width:100%;
+  }
+  button.nav-btn{
+    flex:0 1 auto;
+    min-width:0;
+  }
+  button.nav-btn{
+    font-family:inherit;
+    font-size:15px;
+    font-weight:600;
+    padding:13px 24px;
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    transition:background 0.15s ease, transform 0.1s ease;
+  }
+  button.nav-btn:active:not(:disabled){
+    transform:scale(0.99);
+  }
+  button.nav-btn.primary{
+    background:var(--primary);
+    color:var(--white);
+  }
+  button.nav-btn.primary:hover:not(:disabled){
+    background:var(--primary-light);
+  }
+  button.nav-btn.primary:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+  }
+  button.nav-btn.ghost{
+    background:transparent;
+    color:var(--primary);
+    border:1.5px solid var(--primary);
+  }
+  button.nav-btn.ghost:hover:not(:disabled){
+    background:rgba(13,34,79,0.05);
+  }
+  button.nav-btn.ghost:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+  }
+  table.plan-matrix{
+    width:100%;
+    border-collapse:collapse;
+    margin:16px 0;
+    font-size:13.5px;
+  }
+  table.plan-matrix th, table.plan-matrix td{
+    border:none;
+    border-bottom:1px solid var(--border);
+    padding:10px 8px;
+    text-align:left;
+    vertical-align:top;
+  }
+  table.plan-matrix th{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    color:var(--primary);
+  }
+  .fit-pill{
+    display:inline-block;
+    font-family:'Overpass Mono', 'Courier New', monospace;
+    font-size:11px;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:99px;
+    text-transform:uppercase;
+  }
+  .fit-pill.strong{background:var(--strong-bg); color:var(--strong);}
+  .fit-pill.partial{background:var(--partial-bg); color:var(--partial);}
+  .fit-pill.poor{background:var(--poor-bg); color:var(--poor);}
+  .comparison-grid{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    margin:16px 0;
+  }
+  .comparison-col{
+    border-radius:var(--radius);
+    padding:16px;
+    border:1.5px solid var(--border);
+  }
+  .comparison-col.blanket{background:var(--poor-bg); border-color:var(--poor);}
+  .comparison-col.differentiated{background:var(--strong-bg); border-color:var(--strong);}
+  .comparison-title{
+    font-weight:700;
+    margin-bottom:8px;
+  }
+  ul.tight{margin:0; padding-left:20px;}
+  ul.tight li{margin-bottom:6px;}
+  .exhibit-note{
+    background:var(--bg);
+    border-radius:var(--radius);
+    padding:16px;
+    font-size:14px;
+    margin-top:8px;
+  }
+  .scenario-card{
+    width:100%;
+    cursor:pointer;
+    display:block;
+    font-family:inherit;
+    text-align:left;
+  }
+  .cc-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .cc-team{
+    font-family:'Overpass Mono', 'Courier New', monospace;
+    font-size:12px;
+    color:var(--accent-ink);
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin-bottom:4px;
+  }
+  .cc-title{
+    font-weight:800;
+    color:var(--primary);
+    font-size:16.5px;
+  }
+  .cc-teaser{
+    font-size:14px;
+    color:#4B5768;
+  }
+  .status-badge{
+    font-size:11px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    padding:4px 10px;
+    border-radius:20px;
+    white-space:nowrap;
+  }
+  .status-badge.pending{background:#EEF1F5; color:#6B7686;}
+  .status-badge.complete{background:var(--strong-bg); color:var(--strong);}
+  @media (min-width:560px){
+    h1{font-size:29px;}
+  }
+  @media (min-width:600px){
+    .metric-row{gap:20px;}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+(function(){
+
+  // ---------- DATA ----------
+
+  const SCENARIOS = [
+    {
+      id: 'negotiation',
+      title: 'Fee Negotiation Workshop',
+      typeLabel: 'Behaviour-change goal',
+      teaser: 'A two-day workshop aimed at getting senior associates to hold firm on fee structures instead of conceding early.',
+      interventionContext: "Alderney & Associates ran a two-day workshop for fourteen senior associates on structured fee negotiation. The stated goal was not \u201crun a well-liked workshop\u201d: it was that associates hold their position on fee structure in live negotiations rather than conceding at the first sign of client pushback. The workshop has now finished. The question is whether it worked, and an evaluation plan needs to be built before anyone can answer that.",
+      blanketLabel: 'a single post-workshop satisfaction survey, nothing else',
+      levels: [
+        {
+          id: 'reaction',
+          shortName: 'Reaction',
+          kirkLabel: 'Level 1 \u00b7 Reaction',
+          signals: [
+            { label: 'Question it answers', value: 'Did people find the session valuable and well delivered?' },
+            { label: 'Typical timing', value: 'Immediately after the session' },
+            { label: 'Risk if used alone', value: 'Tells you almost nothing about whether behaviour will change' }
+          ],
+          quote: "\u201cFour point six out of five. People loved it.\u201d",
+          quoteSource: "Workshop feedback summary",
+          detail: "Reaction data is quick to collect and genuinely useful for improving delivery next time. The risk is treating a high score as evidence the workshop worked, when it only tells you the room enjoyed the two days, not whether anyone will negotiate differently in a live client conversation.",
+          options: [
+            { id:'targeted-reaction', title:'Short survey targeted at relevance to real negotiations, not just delivery quality', detail:'Ask specifically whether the content felt applicable to the fee conversations associates actually have, alongside the standard delivery rating.', fit:'strong', feedback:"This keeps reaction data useful without overclaiming it. Asking about relevance to real negotiations, not just how well the day was run, gives you an early signal worth having while staying honest about what Level 1 can and cannot tell you.", resultLine:"Associates rated the content highly relevant to their actual fee conversations, a reasonable early signal, though not yet evidence anything has changed." },
+            { id:'generic-reaction', title:'Standard post-session satisfaction survey only', detail:'The usual five-question form: pace, delivery, materials, overall rating.', fit:'partial', feedback:"This is defensible as a delivery check, but on its own it says nothing about whether the workshop addressed the actual behaviour Alderney needs to change. It is worth collecting, but not worth reporting as evidence the workshop worked.", resultLine:"You get a delivery score, useful for the facilitator, but it answers a narrower question than the one the firm actually needs answered." },
+            { id:'skip-reaction', title:'Skip reaction data entirely and go straight to measuring results', detail:'Treat Level 1 as not worth collecting since it is not the real question.', fit:'poor', feedback:"Reaction data is cheap to collect and useful for improving future delivery. Skipping it does not make the evaluation more rigorous, it just removes an early, low-cost signal and a diagnostic tool if later levels show the workshop did not land.", resultLine:"You lose an early signal at almost no cost, and if behaviour does not change later, you will have no delivery-quality data to help explain why." },
+            { id:'nps-only', title:'Use only a single recommend-or-not style score', detail:'One number, no detail on what specifically landed or did not.', fit:'poor', feedback:"A single recommend-or-not score collapses too much into one number to be useful even as a delivery check, let alone as evidence about behaviour. It tells you almost nothing actionable if the later levels show a problem.", resultLine:"You get one number that is easy to report and hard to act on, and it offers no diagnostic value if later levels raise concerns." }
+          ],
+          blanketConsequence: "Reaction data exists and looks strong, 4.6 out of 5, but it is the only thing anyone measured."
+        },
+        {
+          id: 'learning',
+          shortName: 'Learning',
+          kirkLabel: 'Level 2 \u00b7 Learning',
+          signals: [
+            { label: 'Question it answers', value: 'Can associates actually apply the negotiation structure taught?' },
+            { label: 'Typical timing', value: 'End of session, in a controlled setting' },
+            { label: 'Risk if used alone', value: 'Shows capability in a workshop room, not under real client pressure' }
+          ],
+          quote: "\u201cI can run through the framework, sure. Whether I'd actually use it with a partner pushing back on fees is another thing.\u201d",
+          quoteSource: "Workshop participant",
+          detail: "Learning measures whether the knowledge or skill was actually acquired, not just enjoyed. For a negotiation workshop this means testing whether associates can apply the structure in something closer to a real negotiation, not just recall its steps.",
+          options: [
+            { id:'roleplay-assessed', title:'A scored role-play negotiation against a trained assessor, using the workshop framework', detail:'Associates run a simulated fee negotiation and are scored against specific criteria from the framework taught.', fit:'strong', feedback:"This tests application under some pressure, closer to the real skill than recall. Scoring against explicit criteria also gives you a diagnostic: not just whether the workshop worked, but which parts of the framework did or did not land.", resultLine:"Most associates could apply the framework under simulated pressure, with a specific gap around holding position after the first client pushback, useful detail for what comes next." },
+            { id:'quiz', title:'A short written quiz on the negotiation framework and its steps', detail:'Multiple-choice and short-answer questions checking recall of the model taught.', fit:'partial', feedback:"This confirms associates can describe the framework, which is worth knowing, but recall is not the same as being able to use it under pressure. Treat this as a floor check, not evidence the skill has actually been acquired.", resultLine:"Everyone could describe the framework accurately, which rules out a knowledge gap but tells you nothing about whether they can use it live." },
+            { id:'self-rated-confidence', title:'Ask associates to self-rate their own confidence using the framework', detail:'A survey question: "How confident are you in applying this framework?"', fit:'poor', feedback:"Confidence is closer to a reaction measure than a learning measure, and it is a notably unreliable one. People who cannot yet apply a skill well often rate their own confidence highest, precisely because they have not yet been tested against it.", resultLine:"Associates report feeling confident, which turns out to correlate poorly with what they can actually do once tested properly." },
+            { id:'attendance-completion', title:'Use workshop attendance and completion as the learning measure', detail:'Record who attended both days and finished the materials.', fit:'poor', feedback:"Attendance confirms exposure to the content, not acquisition of the skill. It is worth tracking operationally, but reporting it as a learning measure conflates being in the room with being able to do the thing.", resultLine:"You confirm everyone was present, which was never in question, and learn nothing about whether the skill was actually built." }
+          ],
+          blanketConsequence: "Never tested. Nobody knows whether associates can actually apply the framework, let alone under pressure."
+        },
+        {
+          id: 'behaviour',
+          shortName: 'Behaviour',
+          kirkLabel: 'Level 3 \u00b7 Behaviour',
+          signals: [
+            { label: 'Question it answers', value: 'Are associates actually negotiating differently in live client conversations?' },
+            { label: 'Typical timing', value: 'Weeks after the workshop, in real work' },
+            { label: 'Risk if used alone', value: 'Without Level 1 and 2 data, hard to diagnose why behaviour has or has not changed' }
+          ],
+          quote: "\u201cOld habits are hard to break, especially with a partner in the room and a client asking for a discount.\u201d",
+          quoteSource: "Practice lead",
+          detail: "This is the level the workshop actually exists to influence. Reaction and learning data can look strong while this level shows nothing has changed, which is precisely the failure mode a reaction-only evaluation cannot catch.",
+          options: [
+            { id:'manager-observed', title:'Structured observation by the practice lead after real fee negotiations, against the same framework criteria', detail:'Practice leads note, using a short structured form, whether associates held position and used the taught structure in actual client conversations.', fit:'strong', feedback:"This measures the thing the workshop was actually for: real behaviour, in real negotiations, against the specific criteria taught. Using the same criteria as the learning assessment also lets you see whether a skill demonstrated in a role-play is transferring to the live setting.", resultLine:"In the first month, roughly half of observed negotiations showed associates holding position past the first pushback, up from a baseline near zero, a genuine but partial behaviour shift worth investigating further." },
+            { id:'self-report-behaviour', title:'Ask associates to self-report whether they used the framework in recent negotiations', detail:'A follow-up survey a month later: "Did you apply the framework in a recent client conversation?"', fit:'partial', feedback:"Self-report is easier to collect than observation, but people are prone to reporting the behaviour they intended to show rather than the behaviour a client actually saw. Useful as a supplement to observed data, unreliable as the only source.", resultLine:"Most associates report using the framework, a more positive picture than what practice leads later observe directly, which is exactly the gap self-report tends to produce." },
+            { id:'satisfaction-as-behaviour', title:'Treat a strong Level 1 satisfaction score as evidence behaviour has changed', detail:'Report the workshop as successful on the basis of the 4.6 out of 5 reaction score.', fit:'poor', feedback:"This is the exact trap a behaviour-change goal sets for reaction-only evaluation. A high satisfaction score means people enjoyed the two days, and says nothing about what they do differently once back in front of a client. Reporting it as behaviour evidence is a false positive waiting to be found.", resultLine:"The workshop gets reported as a success on enjoyment alone, and three months later fee concessions are running at exactly the rate they were before, with no data anyone collected to explain why." },
+            { id:'anecdote', title:'Collect a handful of anecdotes from partners who happened to mention noticing a difference', detail:'Informal, unstructured comments gathered in passing rather than a deliberate observation process.', fit:'poor', feedback:"Anecdotes are easy to over-weight, especially positive ones that get repeated. Without a structured process behind them, you cannot tell whether they reflect a real pattern or a couple of memorable conversations.", resultLine:"A few positive stories circulate informally, which feels like evidence but cannot be checked against how associates are actually negotiating on average." }
+          ],
+          blanketConsequence: "Never observed. Whether associates are holding position in live negotiations is simply assumed from the satisfaction score."
+        },
+        {
+          id: 'results',
+          shortName: 'Results',
+          kirkLabel: 'Level 4 \u00b7 Results',
+          signals: [
+            { label: 'Question it answers', value: 'Has this actually moved a business outcome the firm cares about?' },
+            { label: 'Typical timing', value: 'Months after the workshop, against a baseline' },
+            { label: 'Risk if used alone', value: 'Many things affect results besides this workshop, so it needs a baseline and a plausible link back to behaviour' }
+          ],
+          quote: "\u201cRealisation rate is up two points this quarter. Is that the workshop, or is that just Henderson finally paying his invoices?\u201d",
+          quoteSource: "Finance partner",
+          detail: "Results data connects the workshop to something the firm actually cares about financially, but only means something alongside a baseline and a credible link back to the behaviour data. A results number with no baseline and no behaviour evidence behind it is close to unfalsifiable.",
+          options: [
+            { id:'realisation-with-baseline', title:'Track fee realisation on relevant matters against a pre-workshop baseline, read alongside the behaviour data', detail:'Compare realisation rates for the associates involved, before and after, and interpret any change together with what was observed at Level 3.', fit:'strong', feedback:"A baseline lets you tell whether a change is real rather than noise, and reading it alongside the behaviour data lets you make a credible claim that any shift is actually connected to the workshop rather than to something else entirely, such as a change in client mix.", resultLine:"Fee realisation on relevant matters moved up modestly against baseline, consistent with the partial behaviour shift observed, a defensible if measured result rather than a dramatic one." },
+            { id:'realisation-no-baseline', title:'Report the current fee realisation rate without comparing it to a pre-workshop baseline', detail:'A single point-in-time figure, presented as the outcome.', fit:'partial', feedback:"Without a baseline, there is no way to tell whether this number represents a change at all, or just describes where things already stood. It reads as evidence but is not actually comparable to anything.", resultLine:"The figure looks fine in isolation, but nobody can say whether it is higher, lower, or the same as before the workshop, which makes it hard to attribute to anything." },
+            { id:'firmwide-revenue', title:'Cite overall firm revenue growth as the result', detail:'Point to the firm\u2019s total revenue for the quarter as evidence the workshop worked.', fit:'poor', feedback:"Firm-wide revenue is affected by far too many things, new clients, market conditions, matter mix, to credibly attribute any movement to a fourteen-person workshop. This is the kind of result that cannot actually be falsified by the data behind it.", resultLine:"Revenue happened to rise that quarter, for reasons that have nothing demonstrable to do with fourteen associates and a two-day workshop, and the claim does not survive scrutiny." },
+            { id:'no-results-measure', title:'Skip results measurement, on the basis that behaviour data is convincing enough on its own', detail:'Stop the evaluation at Level 3, since behaviour has already shown some change.', fit:'poor', feedback:"Behaviour change is a meaningful signal, but stopping there leaves the actual business case unmade. If someone later asks whether the workshop paid for itself, there is no data to answer that with, however much confidence exists that behaviour improved.", resultLine:"The behaviour case is solid, but when finance later asks whether the workshop paid for itself, there is nothing quantified to point to." }
+          ],
+          blanketConsequence: "Never tracked. If fee realisation has not moved, there is no data collected to explain why, or to know it hasn't."
+        }
+      ]
+    },
+    {
+      id: 'pms',
+      title: 'New Practice Management System',
+      typeLabel: 'Technology adoption goal',
+      teaser: 'A new time-recording and matter management system replaces one fee-earners have used for over a decade.',
+      interventionContext: "Alderney & Associates rolled out a new practice management system to replace software fee-earners had used for over a decade. Training ran as a mix of live sessions and short videos. The goal was not simply that people log in: it was that time entries and matter data are recorded accurately and promptly enough for billing and reporting to actually work. The rollout has now happened, and an evaluation plan needs to be built to find out whether it is working.",
+      blanketLabel: 'a single post-training confidence survey, nothing else',
+      levels: [
+        {
+          id: 'reaction',
+          shortName: 'Reaction',
+          kirkLabel: 'Level 1 \u00b7 Reaction',
+          signals: [
+            { label: 'Question it answers', value: 'Did the training feel clear and did people leave able to picture using the system?' },
+            { label: 'Typical timing', value: 'Immediately after each training session' },
+            { label: 'Risk if used alone', value: 'Says nothing about whether people can complete the tasks that matter, still less whether they will' }
+          ],
+          quote: "\u201cThe trainer was patient and answered everything. I still don't love the new interface, but I get why we're moving.\u201d",
+          quoteSource: "Fee-earner, post-training survey",
+          detail: "Reaction data confirms the training session itself landed, which matters for a system people will resent if training feels rushed. It does not confirm anyone can actually complete a time entry or matter record correctly, which is the real question a system rollout needs answered.",
+          options: [
+            { id:'task-relevance-reaction', title:'Survey targeted at whether the session covered the specific tasks fee-earners do daily', detail:'Ask directly whether logging time and updating matter records felt clear and workable, not just whether the trainer was good.', fit:'strong', feedback:"This keeps reaction data pointed at what actually matters for adoption: the specific tasks people will repeat daily, not general delivery quality. It gives an early signal about where the training might need reinforcing before behaviour is measured properly.", resultLine:"Fee-earners rated time logging as clear but flagged matter record updates as confusing, useful and specific enough to act on before behaviour is assessed." },
+            { id:'generic-satisfaction2', title:'Standard training satisfaction survey covering pace, delivery, and materials', detail:'The usual generic post-session form.', fit:'partial', feedback:"This is fine as a delivery check but does not distinguish between people who enjoyed the session and people who can actually use the system. Worth collecting, not worth treating as evidence the rollout is on track.", resultLine:"Delivery scored well, which is useful for the training team, but does not indicate anything about whether the two key tasks were actually understood." },
+            { id:'login-count-reaction', title:'Use login counts in the first week as the reaction measure', detail:'Track how many people accessed the new system at least once.', fit:'poor', feedback:"A login confirms access, not that training landed or that the interface made sense to anyone. It answers a different, much narrower question than reaction data is meant to answer.", resultLine:"Everyone logged in at least once, which was never really in doubt, and says nothing about how the training itself was received." },
+            { id:'informal-comments', title:'Rely on informal comments overheard during the rollout week instead of a structured survey', detail:'No deliberate collection, just what happens to be said in passing.', fit:'poor', feedback:"Without structure, what gets remembered tends to be whoever complained loudest or praised most enthusiastically, not a representative picture of how the training actually landed across the group.", resultLine:"A few comments stick in people\u2019s memory, mostly negative ones about the interface, which may or may not reflect how the wider group actually felt." }
+          ],
+          blanketConsequence: "A confidence survey exists and looks reassuring, but it only captures how people felt straight after training."
+        },
+        {
+          id: 'learning',
+          shortName: 'Learning',
+          kirkLabel: 'Level 2 \u00b7 Learning',
+          signals: [
+            { label: 'Question it answers', value: 'Can fee-earners actually complete a correct time entry and matter record?' },
+            { label: 'Typical timing', value: 'End of training, in a controlled practice environment' },
+            { label: 'Risk if used alone', value: 'Shows capability in a supported practice session, not under real day-to-day pressure' }
+          ],
+          quote: "\u201cIn the training room, with someone next to me, I can do it fine. Whether I remember all the steps on a Friday afternoon with three matters open is different.\u201d",
+          quoteSource: "Fee-earner, training session",
+          detail: "Learning at this level means testing whether people can actually complete the two tasks the rollout depends on, correctly, not just that they sat through a demonstration of them.",
+          options: [
+            { id:'task-based-assessment', title:'A practical assessment: complete a sample time entry and matter record, checked by a superuser against required fields', detail:'Fee-earners complete both tasks in a test environment, and a superuser confirms every required field is filled correctly.', fit:'strong', feedback:"This tests the actual capability the rollout depends on, not a proxy for it. Checking against required fields also gives a diagnostic: which specific fields or steps people are getting wrong, rather than a single pass or fail.", resultLine:"Most fee-earners completed time entries correctly, but a consistent minority missed the matter-type field on record updates, a specific, fixable gap rather than a vague concern." },
+            { id:'system-quiz', title:'A short quiz on system features and navigation', detail:'Multiple-choice questions on where things are and what buttons do.', fit:'partial', feedback:"This confirms familiarity with the interface, which is a reasonable floor check, but knowing where a field is is not the same as reliably filling it in correctly under normal working conditions.", resultLine:"Everyone could identify the right screens and buttons, which rules out basic disorientation but says nothing about whether entries will actually be completed correctly." },
+            { id:'self-rated-confidence2', title:'Ask fee-earners to self-rate their confidence using the new system', detail:'A survey question: "How confident do you feel using the new system?"', fit:'poor', feedback:"Confidence is a weak proxy for capability, and it is particularly unreliable straight after training, when people often feel more capable than they later prove to be once working unsupervised.", resultLine:"Confidence ratings came back high across the board, which turned out to predict very little about the error rate seen once people were working unsupervised." },
+            { id:'video-completion', title:'Use completion of the training videos as the learning measure', detail:'Record who watched each training video to the end.', fit:'poor', feedback:"Video completion confirms exposure to the content, not that anyone can actually perform the task afterwards. It is an input measure being reported as though it were an outcome measure.", resultLine:"Everyone completed the videos, which confirms the content was delivered and confirms nothing about what anyone can now actually do." }
+          ],
+          blanketConsequence: "Never tested. Nobody has checked whether fee-earners can actually complete a time entry or matter update correctly."
+        },
+        {
+          id: 'behaviour',
+          shortName: 'Behaviour',
+          kirkLabel: 'Level 3 \u00b7 Behaviour',
+          signals: [
+            { label: 'Question it answers', value: 'Are fee-earners logging time and updating matter records correctly and on time, day to day?' },
+            { label: 'Typical timing', value: 'Weeks after rollout, in real system use' },
+            { label: 'Risk if used alone', value: 'Without Level 1 and 2 data, hard to diagnose why usage patterns look the way they do' }
+          ],
+          quote: "\u201cA few of them have gone straight back to the spreadsheet they used to keep on the side, just in case.\u201d",
+          quoteSource: "Practice lead",
+          detail: "This is the level the rollout actually depends on. Training satisfaction and a clean practice-session assessment can both look fine while day-to-day usage quietly reverts to old habits, which a reaction-only evaluation would never catch.",
+          options: [
+            { id:'system-usage-data', title:'Pull actual usage data: percentage of time entries logged same-day and matter records completed in full, against a target', detail:'Use the system\u2019s own reporting to measure real completion rates, not a proxy for them.', fit:'strong', feedback:"This measures the actual behaviour the rollout was for, using data the system already produces rather than asking anyone to report on themselves. Comparing it to a target also makes it possible to say clearly whether adoption is on track or not.", resultLine:"Same-day time entry logging reached 71 per cent against a target of 85, with matter record completion notably lower, a specific and actionable adoption gap rather than a vague impression." },
+            { id:'self-report-usage', title:'Ask fee-earners to self-report how often they use the system correctly', detail:'A follow-up survey: "How often do you log time and update records in the new system?"', fit:'partial', feedback:"Self-report is quicker to collect than pulling system data, but people tend to report the behaviour they intend to have, and the earlier comment about a side spreadsheet is exactly the kind of thing self-report tends to miss.", resultLine:"Most fee-earners report using the system consistently, a noticeably rosier picture than the usage data itself later shows." },
+            { id:'training-satisfaction-as-adoption', title:'Treat a strong Level 1 training satisfaction score as evidence the system is being adopted', detail:'Report the rollout as on track based on the training feedback scores.', fit:'poor', feedback:"This is the exact trap a technology-adoption goal sets for reaction-only evaluation. A well-liked training session says nothing about whether anyone is actually logging time correctly six weeks later. Reporting it as adoption evidence risks a false positive nobody notices until billing breaks down.", resultLine:"The rollout gets reported as a success on training feedback alone, and two months later billing is delayed because time entries are incomplete, with no usage data anyone collected to have flagged it earlier." },
+            { id:'early-adopter-anecdote', title:'Point to a few enthusiastic early adopters as evidence of behaviour change', detail:'Highlight the handful of fee-earners who have visibly taken to the new system.', fit:'poor', feedback:"A few visible enthusiasts are not a representative sample, and they are exactly the people most likely to be noticed and mentioned. They say nothing about the fee-earners quietly reverting to old habits in the background.", resultLine:"A few names keep coming up as system champions, which feels encouraging and says nothing about the wider group\u2019s actual usage." }
+          ],
+          blanketConsequence: "Never measured. Whether time entries are actually being logged accurately and on time is assumed rather than checked against system data."
+        },
+        {
+          id: 'results',
+          shortName: 'Results',
+          kirkLabel: 'Level 4 \u00b7 Results',
+          signals: [
+            { label: 'Question it answers', value: 'Has this actually improved billing cycle time or reduced time write-offs?' },
+            { label: 'Typical timing', value: 'Months after rollout, against a baseline' },
+            { label: 'Risk if used alone', value: 'Billing cycle time is affected by many things besides the new system, so it needs a baseline and a link back to usage data' }
+          ],
+          quote: "\u201cBilling is still slow this month. Is that the new system bedding in, or is that just August?\u201d",
+          quoteSource: "Finance partner",
+          detail: "Results data connects the rollout to something the firm actually cares about financially, but only means something read against a baseline and alongside the usage data that would explain it.",
+          options: [
+            { id:'billing-cycle-baseline', title:'Track billing cycle time and time write-off rate against a pre-rollout baseline, read alongside the usage data', detail:'Compare billing cycle time before and after, and interpret any change together with what the system usage data shows.', fit:'strong', feedback:"A baseline is what makes a results number mean anything, and reading it alongside usage data lets you credibly connect any change to the rollout rather than to something seasonal like a quiet August.", resultLine:"Billing cycle time shortened modestly against baseline, broadly consistent with the partial usage improvement observed, a measured result rather than a dramatic one." },
+            { id:'billing-cycle-no-baseline', title:'Report the current billing cycle time without comparing it to a pre-rollout baseline', detail:'A single point-in-time figure, presented as the outcome.', fit:'partial', feedback:"Without a baseline, this figure cannot show whether anything has actually changed, only where things currently stand, which is not the same claim.", resultLine:"The current figure looks reasonable in isolation, but nobody can say whether billing has actually got faster or just happens to look fine this month." },
+            { id:'firmwide-profitability', title:'Cite overall firm profitability for the quarter as the result', detail:'Point to the firm\u2019s total profit figure as evidence the system rollout worked.', fit:'poor', feedback:"Firm-wide profitability is affected by matter mix, headcount, and market conditions well beyond a system rollout. Attributing any movement in it to this specific change is not a claim the data can support.", resultLine:"Profitability moved for reasons that have no demonstrable connection to a new time-recording system, and the claim would not survive a finance partner asking a follow-up question." },
+            { id:'skip-results-pms', title:'Skip results measurement, on the basis that usage data already looks reasonable', detail:'Stop the evaluation at Level 3, since usage figures are already being tracked.', fit:'poor', feedback:"Usage data is genuinely useful, but it stops short of the actual business case. If finance later asks whether the rollout has paid for itself in faster billing, there is nothing quantified to answer with.", resultLine:"Usage is trending in the right direction, but when finance asks whether billing has actually got faster, there is no baseline in place to answer with." }
+          ],
+          blanketConsequence: "Never tracked. If billing cycles are still slow or write-offs are still high, there is no baseline in place to notice or explain it."
+        }
+      ]
+    },
+    {
+      id: 'conflict',
+      title: 'Conflict-Check Policy Refresh',
+      typeLabel: 'Compliance behaviour goal',
+      teaser: 'A tightened conflict-check policy follows a near-miss where a new matter was opened before checks were complete.',
+      interventionContext: "After a near-miss where a new matter was opened before conflict checks were finished, Alderney & Associates tightened its conflict-check policy and ran mandatory training for everyone who opens new matters. The goal was not that people can recite the policy: it was that matters stop being opened before checks are complete. The training has run. An evaluation plan needs to be built to see whether the actual behaviour has changed.",
+      blanketLabel: 'a single end-of-training quiz pass rate, nothing else',
+      levels: [
+        {
+          id: 'reaction',
+          shortName: 'Reaction',
+          kirkLabel: 'Level 1 \u00b7 Reaction',
+          signals: [
+            { label: 'Question it answers', value: 'Did the training feel relevant and clear, rather than a box-ticking exercise?' },
+            { label: 'Typical timing', value: 'Immediately after the training session' },
+            { label: 'Risk if used alone', value: 'Says nothing about whether the actual process of opening a matter has changed' }
+          ],
+          quote: "\u201cCompliance training. Necessary, I'm sure, but I've sat through six of these and nothing ever really changes on the ground.\u201d",
+          quoteSource: "Fee-earner, informal comment",
+          detail: "Reaction data here can tell you whether the training was received as relevant rather than as another box to tick, which matters for a mandatory session people may otherwise disengage from. It cannot tell you whether matters are actually being opened differently afterwards.",
+          options: [
+            { id:'relevance-survey-conflict', title:'Survey targeted at whether the new steps felt applicable to how matters are actually opened', detail:'Ask specifically whether the tightened process fits the real workflow, not just whether the session was well run.', fit:'strong', feedback:"This gives an early signal about whether the training is likely to actually change the workflow, rather than just how the session itself was received. It stays honest about what reaction data can and cannot claim.", resultLine:"Most fee-earners rated the new steps as workable within their existing process, with a few flagging friction on urgent matters, useful detail worth carrying into the behaviour data." },
+            { id:'generic-compliance-survey', title:'Standard post-training satisfaction survey', detail:'The usual generic delivery-focused form.', fit:'partial', feedback:"Fine as a delivery check, but it will not tell you whether the training is likely to change what actually happens when a fee-earner is under pressure to open a matter quickly.", resultLine:"Delivery scored acceptably, which is useful feedback for the trainer and tells you nothing about whether the process itself will actually be followed." },
+            { id:'attendance-as-reaction', title:'Use attendance at the mandatory session as the reaction measure', detail:'Record who attended, since the session was compulsory.', fit:'poor', feedback:"Attendance at a mandatory session confirms compliance with a calendar invite, not that anyone found the content relevant or clear. It measures something, just not reaction.", resultLine:"Everyone attended, as required, which was never really the question reaction data is meant to answer." },
+            { id:'single-score-conflict', title:'Use a single overall rating with no detail on relevance or clarity', detail:'One number: "Rate this training out of 5."', fit:'poor', feedback:"A single number collapses too much into one figure to be diagnostic. If the later levels show a problem, there is nothing here specific enough to help explain where it came from.", resultLine:"A single average score gets reported, and it offers no detail to draw on if the behaviour data later shows a problem." }
+          ],
+          blanketConsequence: "A training satisfaction score exists, but it only reflects how the session felt to sit through."
+        },
+        {
+          id: 'learning',
+          shortName: 'Learning',
+          kirkLabel: 'Level 2 \u00b7 Learning',
+          signals: [
+            { label: 'Question it answers', value: 'Can fee-earners correctly apply the new checklist to a realistic matter-opening scenario?' },
+            { label: 'Typical timing', value: 'End of training, using a scenario rather than pure recall' },
+            { label: 'Risk if used alone', value: 'Shows understanding in a training scenario, not under the time pressure of a real new-matter request' }
+          ],
+          quote: "\u201cI could probably recite the steps back to you right now. Whether I'd remember them with a partner asking me to open the file today, that's a different test.\u201d",
+          quoteSource: "Fee-earner, training session",
+          detail: "Learning here means testing whether people can apply the checklist to something resembling a real situation, including the pressure to move quickly, not just whether they can list its steps.",
+          options: [
+            { id:'scenario-assessment', title:'A scenario-based assessment presenting a realistic matter-opening situation, scored against correct policy application', detail:'Fee-earners work through a written scenario with time pressure built in, and responses are scored against what the policy actually requires.', fit:'strong', feedback:"This tests application under something closer to real conditions, including the instinct to move fast that caused the original near-miss, rather than just confirming the policy can be recited.", resultLine:"Most fee-earners applied the checklist correctly in the scenario, with a specific pattern of skipping the check when the scenario described urgency, a precise and useful finding." },
+            { id:'policy-quiz', title:'A straightforward quiz on the content of the policy', detail:'Questions checking recall of what the checklist requires.', fit:'partial', feedback:"This confirms the policy content was understood, which rules out a basic knowledge gap, but recall under quiz conditions is not the same as applying it correctly when a partner is waiting.", resultLine:"Everyone passed the content quiz comfortably, which confirms understanding of the policy and says nothing about behaviour under real pressure." },
+            { id:'self-rated-understanding', title:'Ask fee-earners to self-rate their understanding of the new policy', detail:'A survey question: "How well do you understand the new conflict-check requirements?"', fit:'poor', feedback:"Self-rated understanding is a weak substitute for tested application, and is particularly unreliable straight after a training session, when people tend to overestimate what they have actually retained.", resultLine:"Self-rated understanding came back high across the board, which later proved a poor predictor of what the scenario assessment actually found." },
+            { id:'elearning-completion', title:'Use completion of the mandatory e-learning module as the learning measure', detail:'Record who finished the module.', fit:'poor', feedback:"Completion confirms the module was clicked through, not that the content was understood or can be applied. It is an input measure standing in for an outcome measure.", resultLine:"Completion rates were effectively 100 per cent, which was a compliance requirement rather than a meaningful signal about what anyone actually learned." }
+          ],
+          blanketConsequence: "Confirmed only by a quiz pass rate, which shows people can answer questions about the policy, not apply it under real conditions."
+        },
+        {
+          id: 'behaviour',
+          shortName: 'Behaviour',
+          kirkLabel: 'Level 3 \u00b7 Behaviour',
+          signals: [
+            { label: 'Question it answers', value: 'Are matters actually being opened only after conflict checks are complete, in practice?' },
+            { label: 'Typical timing', value: 'Weeks after training, checked against real matter-opening records' },
+            { label: 'Risk if used alone', value: 'Without Level 1 and 2 data, hard to diagnose why the behaviour has or hasn\u2019t changed' }
+          ],
+          quote: "\u201cEveryone passed the quiz. That doesn't tell me whether the file that got opened on Tuesday had a completed check behind it.\u201d",
+          quoteSource: "Risk and compliance partner",
+          detail: "This is the level the training actually exists to change, and the one the original near-miss happened at. A strong quiz pass rate can look reassuring while the underlying practice, opening a matter before the check clears, continues exactly as before.",
+          options: [
+            { id:'audit-sample', title:'Audit a sample of newly opened matters, checking conflict-check completion timestamps against matter-opening timestamps, against baseline', detail:'Pull real records and check the actual sequence of events, not what anyone reports about their own practice.', fit:'strong', feedback:"This checks the actual behaviour against a hard, unambiguous fact: whether the check timestamp precedes the matter-opening timestamp. It is the only source here that cannot be affected by what anyone believes or intends to have done.", resultLine:"The audit found matters opened before checks completed in roughly one in eight cases, down from close to one in three before training, a real improvement but still short of the goal." },
+            { id:'self-report-compliance', title:'Ask fee-earners to self-report whether they followed the process on their recent matters', detail:'A follow-up survey asking whether checks were completed before matters were opened.', fit:'partial', feedback:"Self-report on a compliance question is particularly unreliable, since people are inclined to report what they should have done rather than what they actually did, especially under time pressure. Useful as a supplement to an audit, not as a substitute for one.", resultLine:"Nearly everyone reports following the process correctly, a considerably more reassuring picture than the audit of actual records later shows." },
+            { id:'quiz-pass-as-behaviour', title:'Treat the high Level 2 quiz pass rate as evidence the new process is being followed', detail:'Report compliance as resolved on the basis that everyone passed the scenario assessment.', fit:'poor', feedback:"This is precisely the trap a compliance behaviour goal sets for a plan that stops at learning. Passing a scenario assessment in a training session is not the same as following the process when a partner is waiting and a client wants the file opened today. Reporting it as behaviour evidence is a false positive that a regulator will not accept either.", resultLine:"Compliance gets reported as resolved on the strength of the assessment scores, and the next audit finds matters still being opened early at close to the pre-training rate, with no data anyone had collected in between to catch it." },
+            { id:'practice-lead-assurance', title:'Rely on a couple of practice leads saying they believe people are following the process now', detail:'Informal verbal assurance rather than a structured check of actual matter records.', fit:'poor', feedback:"A practice lead\u2019s impression is not the same as checking actual matter records, and impressions tend to be shaped by whichever cases happened to cross their desk recently rather than a representative picture.", resultLine:"A couple of practice leads say things feel better, which is encouraging to hear and cannot be checked against what the matter-opening records actually show." }
+          ],
+          blanketConsequence: "Never audited. Whether matters are actually being opened only after checks are complete is assumed from the quiz result, not checked."
+        },
+        {
+          id: 'results',
+          shortName: 'Results',
+          kirkLabel: 'Level 4 \u00b7 Results',
+          signals: [
+            { label: 'Question it answers', value: 'Has the number of matters opened before checks are complete actually gone down, firm-wide?' },
+            { label: 'Typical timing', value: 'Months after training, against a baseline, ideally before a regulator asks' },
+            { label: 'Risk if used alone', value: 'A count on its own needs a baseline and a credible link back to the audit data to mean anything' }
+          ],
+          quote: "\u201cIf we can't show this number has moved, the training will have been a paper exercise, whatever the quiz scores said.\u201d",
+          quoteSource: "Compliance officer for legal practice",
+          detail: "Results data here is the number that would actually matter to a regulator: how often matters are opened before checks are complete, firm-wide, against a baseline. Read alongside the audit data, it either supports or undercuts everything the earlier levels suggested.",
+          options: [
+            { id:'incident-count-baseline', title:'Track the firm-wide count of matters opened before checks complete against a pre-training baseline, read alongside the audit data', detail:'Compare the rate before and after training, interpreted together with what the Level 3 audit found.', fit:'strong', feedback:"A baseline is what makes this number defensible, and reading it alongside the audit data lets the firm make a credible, evidenced claim about what changed, which is exactly what would need to be shown if a regulator ever asked.", resultLine:"The firm-wide rate fell from close to one in three matters to roughly one in eight, consistent with the audit, a genuine and now well-evidenced improvement rather than an assumed one." },
+            { id:'incident-count-no-baseline', title:'Report the current count of matters opened before checks complete without a baseline', detail:'A single figure for the current period, with no prior comparison.', fit:'partial', feedback:"Without a baseline, this figure cannot demonstrate improvement, only describe the current state, which is a materially weaker claim if anyone ever asks whether the training worked.", resultLine:"The current figure exists but cannot show whether it represents progress, which weakens the claim considerably if it is ever tested." },
+            { id:'complaint-numbers', title:'Cite overall client complaint numbers firm-wide as the result', detail:'Point to the total number of client complaints for the period as evidence.', fit:'poor', feedback:"Client complaints are affected by many things unrelated to conflict-check timing, and most conflict-check failures never surface as a formal complaint at all. This metric does not actually measure the thing the training was meant to fix.", resultLine:"Complaint numbers moved slightly for reasons unconnected to conflict checks, and the actual question, whether matters are still being opened early, remains unanswered by this figure." },
+            { id:'skip-results-conflict', title:'Skip firm-wide results tracking, on the basis that the training itself is now complete', detail:'Treat the training rollout as the end point, with no ongoing measurement.', fit:'poor', feedback:"Stopping at training completion, or even at the Level 3 audit, leaves the firm without the ongoing evidence a regulator would expect to see if conflict-check practice is ever questioned later.", resultLine:"Training wrapped up and was reported as done, and six months later there is no ongoing data to show whether the improvement held or quietly reversed." }
+          ],
+          blanketConsequence: "Never tracked. If matters are still being opened early, there is no data in place to catch it before a regulator does."
+        }
+      ]
+    }
+  ];
+
+  const FIT_LABELS = {
+    strong: { label: 'Strong fit', icon: '\u2713' },
+    partial: { label: 'Partial fit', icon: '\u25B3' },
+    poor: { label: 'Poor fit', icon: '\u2715' }
+  };
+
+  // Shuffle each level's option order once at load, so the correct approach isn't always in the same position
+  function shuffleArray(arr){
+    for (let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  SCENARIOS.forEach(s => s.levels.forEach(lvl => shuffleArray(lvl.options)));
+
+  // ---------- STATE ----------
+
+  const state = {
+    view: 'intro',
+    activeScenario: null,
+    activeLevel: null,
+    choices: {},
+    visitedDetail: {}
+  };
+
+  function scenarioById(id){ return SCENARIOS.find(s => s.id === id); }
+  function currentScenario(){ return scenarioById(state.activeScenario); }
+  function levelById(scenario, id){ return scenario.levels.find(lvl => lvl.id === id); }
+
+  function choicesFor(scenarioId){
+    if (!state.choices[scenarioId]) state.choices[scenarioId] = {};
+    return state.choices[scenarioId];
+  }
+  function visitedFor(scenarioId){
+    if (!state.visitedDetail[scenarioId]) state.visitedDetail[scenarioId] = {};
+    return state.visitedDetail[scenarioId];
+  }
+  function allLevelsChosen(scenario){
+    const c = choicesFor(scenario.id);
+    return scenario.levels.every(lvl => !!c[lvl.id]);
+  }
+  function scenarioComplete(scenario){ return allLevelsChosen(scenario); }
+  function allScenariosComplete(){ return SCENARIOS.every(s => scenarioComplete(s)); }
+
+  // Returns [{level, option}] for every level whose selected approach isn't a strong fit
+  function weakChoices(scenario){
+    const choices = choicesFor(scenario.id);
+    return scenario.levels
+      .map(lvl => ({ lvl, opt: lvl.options.find(o => o.id === choices[lvl.id]) }))
+      .filter(x => x.opt.fit !== 'strong');
+  }
+
+  // Formats a list of weak choices into a named, natural-language phrase, e.g.
+  // "the Behaviour level (poor fit)" or "the Learning level (poor fit) and the Results level (partial fit)"
+  function namedWeakList(weak){
+    const named = weak.map(x => 'the ' + x.lvl.shortName + ' level (' + FIT_LABELS[x.opt.fit].label.toLowerCase() + ')');
+    if (named.length === 1) return named[0];
+    return named.slice(0, -1).join(', ') + ' and ' + named[named.length - 1];
+  }
+
+  // ---------- RENDER HELPERS ----------
+
+  function el(tag, attrs, children){
+    const e = document.createElement(tag);
+    if (attrs) for (const k in attrs){
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'html') e.innerHTML = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    }
+    if (children) children.forEach(c => { if (c) e.appendChild(c); });
+    return e;
+  }
+
+  function textNode(tag, cls, text){
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    e.textContent = text;
+    return e;
+  }
+
+  // ---------- NAVIGATION ----------
+
+  function focusAndScroll(){
+    document.getElementById('main-region').focus();
+    window.scrollTo(0,0);
+  }
+
+  function goIntro(){ state.view = 'intro'; render(); focusAndScroll(); }
+  function goScenarioHub(){ state.view = 'scenarioHub'; state.activeScenario = null; state.activeLevel = null; render(); focusAndScroll(); }
+  function goScenario(scenarioId){ state.activeScenario = scenarioId; state.activeLevel = null; state.view = 'hub'; render(); focusAndScroll(); }
+  function goHub(){ state.view = 'hub'; state.activeLevel = null; render(); focusAndScroll(); }
+  function goDetail(levelId){ state.view = 'detail'; state.activeLevel = levelId; visitedFor(state.activeScenario)[levelId] = true; render(); focusAndScroll(); }
+  function goDecision(levelId){ state.view = 'decision'; state.activeLevel = levelId; render(); focusAndScroll(); }
+  function goComparison(){ state.view = 'comparison'; render(); focusAndScroll(); }
+  function goExhibit(){ state.view = 'exhibit'; render(); focusAndScroll(); }
+
+  function scenarioProgressPoints(scenario){
+    let points = 1;
+    const c = choicesFor(scenario.id);
+    const v = visitedFor(scenario.id);
+    scenario.levels.forEach(lvl => {
+      if (v[lvl.id]) points += 1;
+      if (c[lvl.id]) points += 1;
+    });
+    if (['comparison','exhibit'].includes(state.view)) points += 1;
+    if (state.view === 'exhibit') points += 1;
+    return points;
+  }
+  function scenarioTotalPoints(){ return 11; }
+
+  // ---------- SCREEN BUILDERS ----------
+
+  function buildIntro(){
+    const frag = document.createDocumentFragment();
+    frag.appendChild(textNode('h1', null, 'Evaluation: does it actually work?'));
+    frag.appendChild(el('p', null, [document.createTextNode(
+      "An intervention has run, whether that's a workshop, a system rollout, or a policy change, and the question now is whether it worked. Across three situations at Alderney & Associates, the same evaluation problem shows up: it's tempting to answer that question with a satisfaction score, and a satisfaction score is not evidence of behaviour change."
+    )]));
+    frag.appendChild(el('p', null, [document.createTextNode(
+      "For each scenario you'll build an evaluation plan across four levels: reaction, learning, behaviour, and results. Each level answers a different question, and choosing the right data source for each one, rather than defaulting to whichever is easiest to collect, is what separates an evaluation that can be trusted from one that produces a false positive."
+    )]));
+    const card = el('div', {class:'card'}, [
+      textNode('div', 'signal-label', "What you'll do"),
+      (function(){
+        const ul = el('ul', {class:'tight'});
+        ['Choose from three situations: a negotiation skills workshop, a system rollout, and a compliance training programme', 'For each one, work through four levels and choose what to measure and how, one level at a time', 'See the consequence of measuring only reaction against measuring the level that actually answers the business question', 'Review the finished evaluation plan for each scenario'].forEach(t => ul.appendChild(el('li', null, [document.createTextNode(t)])));
+        return ul;
+      })()
+    ]);
+    frag.appendChild(card);
+    return frag;
+  }
+
+  function buildScenarioHub(){
+    const frag = document.createDocumentFragment();
+    frag.appendChild(textNode('h1', null, 'Choose a situation'));
+    frag.appendChild(el('p', null, [document.createTextNode(
+      'These three situations cover a behaviour-change goal, a technology-adoption goal, and a compliance goal. Work through them in any order, and revisit any of them at any time.'
+    )]));
+
+    SCENARIOS.forEach(s => {
+      const complete = scenarioComplete(s);
+      const card = el('button', {class:'card scenario-card', type:'button'});
+      const top = el('div', {class:'cc-top'});
+      const left = el('div');
+      left.appendChild(el('div', {class:'cc-team'}, [document.createTextNode(s.typeLabel)]));
+      left.appendChild(el('div', {class:'cc-title'}, [document.createTextNode(s.title)]));
+      top.appendChild(left);
+      top.appendChild(el('span', {class:'status-badge ' + (complete ? 'complete' : 'pending')}, [document.createTextNode(complete ? 'Complete' : 'Not started')]));
+      card.appendChild(top);
+      card.appendChild(el('div', {class:'cc-teaser'}, [document.createTextNode(s.teaser)]));
+      card.addEventListener('click', () => goScenario(s.id));
+      frag.appendChild(card);
+    });
+
+    if (allScenariosComplete()){
+      const note = el('div', {class:'exhibit-note'});
+      note.appendChild(el('p', {style:'margin:0'}, [document.createTextNode(
+        "All three situations have a completed evaluation plan. You've now applied the same level-by-level discipline to a behaviour-change goal, a technology-adoption goal, and a compliance goal, which is a reasonable demonstration that the skill transfers across contexts rather than being specific to one type of intervention."
+      )]));
+      frag.appendChild(note);
+    }
+
+    return frag;
+  }
+
+  function buildHub(scenario){
+    const frag = document.createDocumentFragment();
+    frag.appendChild(el('span', {class:'type-tag'}, [document.createTextNode(scenario.typeLabel)]));
+    frag.appendChild(textNode('h1', null, scenario.title + ': build the evaluation plan'));
+    frag.appendChild(el('p', null, [document.createTextNode(scenario.interventionContext)]));
+    frag.appendChild(el('p', null, [document.createTextNode(
+      'Select a level to see what question it actually answers and choose what to measure and how. You can visit them in any order, and revisit any of them before moving on.'
+    )]));
+
+    const choices = choicesFor(scenario.id);
+
+    scenario.levels.forEach(lvl => {
+      const chosenId = choices[lvl.id];
+      const chosenOpt = chosenId ? lvl.options.find(o => o.id === chosenId) : null;
+
+      const card = el('button', {class:'card scenario-card', type:'button'});
+      const top = el('div', {class:'cc-top'});
+      const left = el('div');
+      left.appendChild(el('div', {class:'cc-team'}, [document.createTextNode(lvl.kirkLabel)]));
+      left.appendChild(el('div', {class:'cc-title'}, [document.createTextNode(lvl.shortName)]));
+      top.appendChild(left);
+      top.appendChild(el('span', {class:'status-badge ' + (chosenOpt ? 'complete' : 'pending')}, [document.createTextNode(chosenOpt ? 'Complete' : 'Not started')]));
+      card.appendChild(top);
+
+      const metricRow = el('div', {class:'metric-row'});
+      lvl.signals.forEach(m => {
+        metricRow.appendChild(el('span', {class:'metric'}, [document.createTextNode(m.label + ': ' + m.value)]));
+      });
+      card.appendChild(metricRow);
+
+      if (chosenOpt){
+        const fitInfo = FIT_LABELS[chosenOpt.fit];
+        card.appendChild(el('div', {class:'fit-pill ' + chosenOpt.fit, style:'margin-top:12px;'}, [document.createTextNode(fitInfo.icon + ' Approach selected: ' + chosenOpt.title)]));
+      }
+
+      card.addEventListener('click', () => goDetail(lvl.id));
+      frag.appendChild(card);
+    });
+
+    const note = el('div', {class:'exhibit-note', 'aria-live':'polite'});
+    if (allLevelsChosen(scenario)){
+      note.appendChild(el('p', {style:'margin:0'}, [document.createTextNode(
+        'All four levels have a measurement approach selected. Use Continue below to see how a full plan compares with a reaction-only evaluation.'
+      )]));
+    } else {
+      note.appendChild(el('p', {style:'margin:0'}, [document.createTextNode(
+        'Select each level above to choose what to measure. Continue unlocks once all four have an approach.'
+      )]));
+    }
+    frag.appendChild(note);
+
+    return frag;
+  }
+
+  function buildDetail(level){
+    const frag = document.createDocumentFragment();
+    frag.appendChild(textNode('div', 'eyebrow', level.kirkLabel));
+    frag.appendChild(textNode('h1', null, level.shortName + ': what this level actually answers'));
+    frag.appendChild(el('div', {class:'quote'}, [document.createTextNode(level.quote)]));
+    if (level.quoteSource){
+      frag.appendChild(el('div', {class:'quote-source'}, [document.createTextNode(level.quoteSource)]));
+    }
+    frag.appendChild(el('p', null, [document.createTextNode(level.detail)]));
+    return frag;
+  }
+
+  function buildDecision(scenario, level){
+    const frag = document.createDocumentFragment();
+    frag.appendChild(textNode('div', 'eyebrow', level.kirkLabel));
+    frag.appendChild(textNode('h1', null, 'Choose a measurement approach for ' + level.shortName));
+    frag.appendChild(el('p', null, [document.createTextNode("Pick the approach you'd use for this level specifically. Your choice here is independent of what you choose for the other three levels. You can change your answer at any time before continuing.")]));
+
+    const list = el('div', {class:'option-list', role:'group', 'aria-label':'Measurement approach options for ' + level.shortName});
+    const choices = choicesFor(scenario.id);
+    const chosen = choices[level.id];
+
+    level.options.forEach(opt => {
+      const btn = el('button', {
+        class:'option',
+        type:'button',
+        'aria-pressed': chosen === opt.id ? 'true' : 'false'
+      });
+      btn.appendChild(el('span', {class:'option-title'}, [document.createTextNode(opt.title)]));
+      btn.appendChild(el('span', {class:'option-detail'}, [document.createTextNode(opt.detail)]));
+      btn.addEventListener('click', () => {
+        choices[level.id] = opt.id;
+        render();
+      });
+      list.appendChild(btn);
+    });
+    frag.appendChild(list);
+
+    const feedbackRegion = el('div', {'aria-live':'polite'});
+    if (chosen){
+      const chosenOpt = level.options.find(o => o.id === chosen);
+      const fitInfo = FIT_LABELS[chosenOpt.fit];
+      const box = el('div', {class:'feedback ' + chosenOpt.fit});
+      box.appendChild(el('span', {class:'feedback-tag'}, [document.createTextNode(fitInfo.icon + ' ' + fitInfo.label)]));
+      box.appendChild(el('p', {style:'margin:0'}, [document.createTextNode(chosenOpt.feedback)]));
+      feedbackRegion.appendChild(box);
+    }
+    frag.appendChild(feedbackRegion);
+
+    return frag;
+  }
+
+  function buildComparison(scenario){
+    const frag = document.createDocumentFragment();
+    frag.appendChild(el('span', {class:'type-tag'}, [document.createTextNode(scenario.typeLabel)]));
+    frag.appendChild(textNode('h1', null, 'Why measuring across levels matters'));
+
+    const choices = choicesFor(scenario.id);
+    const chosenOptFor = lvl => lvl.options.find(o => o.id === choices[lvl.id]);
+    const anyNotStrong = scenario.levels.some(lvl => chosenOptFor(lvl).fit !== 'strong');
+
+    frag.appendChild(el('p', null, [document.createTextNode(
+      anyNotStrong
+        ? "Here's what your actual measurement choices produce at each level, set against what a reaction-only evaluation, the plan most teams default to under time pressure, would have produced instead."
+        : "You built a measurement plan across all four levels individually. Here's what that actually produces, set against what a reaction-only evaluation, the plan most teams default to under time pressure, would have produced instead."
+    )]));
+
+    const grid = el('div', {class:'comparison-grid'});
+
+    const blanket = el('div', {class:'comparison-col blanket'});
+    blanket.appendChild(textNode('div', 'comparison-title', 'Reaction-only evaluation (' + scenario.blanketLabel + ')'));
+    const bul = el('ul', {class:'tight'});
+    scenario.levels.forEach(lvl => bul.appendChild(el('li', null, [document.createTextNode(lvl.shortName + ': ' + lvl.blanketConsequence)])));
+    blanket.appendChild(bul);
+    grid.appendChild(blanket);
+
+    const diff = el('div', {class:'comparison-col differentiated'});
+    diff.appendChild(textNode('div', 'comparison-title', 'Your plan'));
+    const dul = el('ul', {class:'tight'});
+    scenario.levels.forEach(lvl => {
+      const opt = chosenOptFor(lvl);
+      const fitInfo = FIT_LABELS[opt.fit];
+      dul.appendChild(el('li', null, [document.createTextNode(
+        lvl.shortName + ': ' + opt.title + ' (' + fitInfo.label.toLowerCase() + '). ' + opt.resultLine
+      )]));
+    });
+    diff.appendChild(dul);
+    grid.appendChild(diff);
+
+    frag.appendChild(grid);
+
+    if (anyNotStrong){
+      const weak = weakChoices(scenario);
+      const plural = weak.length > 1;
+      frag.appendChild(el('p', null, [document.createTextNode(
+        'The approach chosen for ' + namedWeakList(weak) + (plural ? ' are' : ' is') + ' not a strong fit. That\u2019s worth sitting with rather than fixing immediately: even a well-intentioned measure can end up testing the wrong thing at a given level, which is exactly the risk a reaction-only plan can\u2019t see either, because it never gets past Level 1. Go back and try a different approach for ' + (plural ? 'them' : 'that level') + ' if you want to compare the outcome directly.'
+      )]));
+    } else {
+      frag.appendChild(el('p', null, [document.createTextNode(
+        "This is the pattern behind most evaluation failures: a reaction-only plan is fast to build and easy to report, and it happens to answer the easiest question rather than the one the business actually needs answered. Measuring across all four levels, and matching the data source to what each level actually requires, as you've just done, is what avoids reporting a false positive."
+      )]));
+    }
+    return frag;
+  }
+
+  function buildExhibit(scenario){
+    const frag = document.createDocumentFragment();
+    frag.appendChild(textNode('div', 'eyebrow', 'Exhibit'));
+    frag.appendChild(textNode('h1', null, scenario.title + ': your evaluation plan'));
+    frag.appendChild(el('p', null, [document.createTextNode(
+      'Alderney & Associates. Evaluation plan built from the levels reviewed in this session.'
+    )]));
+
+    const table = el('table', {class:'plan-matrix'});
+    const thead = el('thead');
+    const headRow = el('tr');
+    ['Level', 'Question answered', 'Approach selected', 'Fit'].forEach(h => headRow.appendChild(el('th', null, [document.createTextNode(h)])));
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    const tbody = el('tbody');
+
+    const choices = choicesFor(scenario.id);
+    scenario.levels.forEach(lvl => {
+      const chosenId = choices[lvl.id];
+      const chosenOpt = lvl.options.find(o => o.id === chosenId);
+      const tr = el('tr');
+      tr.appendChild(el('td', null, [document.createTextNode(lvl.shortName)]));
+      tr.appendChild(el('td', null, [document.createTextNode(lvl.signals[0].value)]));
+      tr.appendChild(el('td', null, [document.createTextNode(chosenOpt.title)]));
+      const fitInfo = FIT_LABELS[chosenOpt.fit];
+      const fitCell = el('td');
+      fitCell.appendChild(el('span', {class:'fit-pill ' + chosenOpt.fit}, [document.createTextNode(fitInfo.icon + ' ' + fitInfo.label)]));
+      tr.appendChild(fitCell);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    frag.appendChild(table);
+
+    const anyNotStrong = scenario.levels.some(lvl => {
+      const chosenOpt = lvl.options.find(o => o.id === choices[lvl.id]);
+      return chosenOpt.fit !== 'strong';
+    });
+
+    const note = el('div', {class:'exhibit-note'});
+    if (anyNotStrong){
+      const weak = weakChoices(scenario);
+      const plural = weak.length > 1;
+      note.appendChild(el('p', {style:'margin:0'}, [document.createTextNode(
+        'Worth revisiting: the approach chosen for ' + namedWeakList(weak) + (plural ? ' are' : ' is') + ' not a strong fit. Go back to ' + (plural ? 'them' : 'that level') + ' to see how a closer fit changes the reasoning, or keep this version if you want to see how a mismatched measure plays out in practice.'
+      )]));
+    } else {
+      note.appendChild(el('p', {style:'margin:0'}, [document.createTextNode(
+        'Each measure here is matched to what its level actually needs to answer, rather than one convenient data source applied throughout. This is the version most likely to hold up under scrutiny, because it treats reaction, learning, behaviour, and results as four different questions, not one.'
+      )]));
+    }
+    frag.appendChild(note);
+
+    frag.appendChild(textNode('h2', null, 'Scenario complete'));
+    frag.appendChild(el('p', null, [document.createTextNode(
+      'The core discipline this demonstrates: a workshop, a rollout, or a policy change is not evaluated by whether people liked it. Each Kirkpatrick level answers a different question, and skipping straight from reaction to a results claim, or treating a reaction score as if it were a behaviour or results measure, is what produces evaluations that look conclusive and are not.'
+    )]));
+
+    return frag;
+  }
+
+  // ---------- MAIN RENDER ----------
+
+  function render(){
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+
+    const header = el('header', {class:'chrome'});
+    const stageRow = el('div', {class:'stage-row'});
+
+    let segmentCount, filledCount, leftLabel, rightLabel;
+    if (state.view === 'intro' || state.view === 'scenarioHub'){
+      const done = SCENARIOS.filter(s => scenarioComplete(s)).length;
+      segmentCount = SCENARIOS.length;
+      filledCount = done;
+      leftLabel = 'Overview';
+      rightLabel = done + ' of ' + SCENARIOS.length + ' situations complete';
+    } else {
+      const scenario = currentScenario();
+      segmentCount = scenarioTotalPoints();
+      filledCount = scenarioProgressPoints(scenario);
+      leftLabel = 'Stage ' + filledCount + ' of ' + segmentCount;
+      rightLabel = scenario.title;
+    }
+
+    stageRow.appendChild(el('span', null, [document.createTextNode(leftLabel)]));
+    stageRow.appendChild(el('span', null, [document.createTextNode(rightLabel)]));
+    header.appendChild(stageRow);
+
+    const segTrack = el('div', {class:'segment-track', role:'progressbar'});
+    segTrack.setAttribute('aria-valuenow', String(filledCount));
+    segTrack.setAttribute('aria-valuemin', '0');
+    segTrack.setAttribute('aria-valuemax', String(segmentCount));
+    segTrack.setAttribute('aria-label', leftLabel);
+    for (let i = 0; i < segmentCount; i++){
+      segTrack.appendChild(el('div', {class:'segment' + (i < filledCount ? ' filled' : '')}));
+    }
+    header.appendChild(segTrack);
+    app.appendChild(header);
+
+    const main = el('main', {id:'main-region', tabindex:'-1'});
+    main.appendChild(textNode('div', 'eyebrow', 'Alderney & Associates \u00b7 Evaluation Design'));
+
+    let content;
+    const scenario = currentScenario();
+    if (state.view === 'intro') content = buildIntro();
+    else if (state.view === 'scenarioHub') content = buildScenarioHub();
+    else if (state.view === 'hub') content = buildHub(scenario);
+    else if (state.view === 'detail') content = buildDetail(levelById(scenario, state.activeLevel));
+    else if (state.view === 'decision') content = buildDecision(scenario, levelById(scenario, state.activeLevel));
+    else if (state.view === 'comparison') content = buildComparison(scenario);
+    else if (state.view === 'exhibit') content = buildExhibit(scenario);
+
+    main.appendChild(content);
+    app.appendChild(main);
+
+    const footer = el('footer', {class:'nav'});
+    const backBtn = el('button', {class:'nav-btn ghost', type:'button'}, [document.createTextNode('Back')]);
+    const nextBtn = el('button', {class:'nav-btn primary', type:'button'});
+
+    if (state.view === 'intro'){
+      backBtn.disabled = true;
+      nextBtn.appendChild(document.createTextNode('Continue'));
+      nextBtn.addEventListener('click', goScenarioHub);
+    } else if (state.view === 'scenarioHub'){
+      backBtn.addEventListener('click', goIntro);
+      nextBtn.appendChild(document.createTextNode('Select above'));
+      nextBtn.disabled = true;
+    } else if (state.view === 'hub'){
+      backBtn.addEventListener('click', goScenarioHub);
+      nextBtn.appendChild(document.createTextNode('Continue'));
+      nextBtn.disabled = !allLevelsChosen(scenario);
+      nextBtn.addEventListener('click', goComparison);
+    } else if (state.view === 'detail'){
+      backBtn.addEventListener('click', goHub);
+      nextBtn.appendChild(document.createTextNode('Choose an approach'));
+      nextBtn.addEventListener('click', () => goDecision(state.activeLevel));
+    } else if (state.view === 'decision'){
+      backBtn.addEventListener('click', () => goDetail(state.activeLevel));
+      nextBtn.appendChild(document.createTextNode('To overview'));
+      nextBtn.disabled = !choicesFor(scenario.id)[state.activeLevel];
+      nextBtn.addEventListener('click', goHub);
+    } else if (state.view === 'comparison'){
+      backBtn.addEventListener('click', goHub);
+      nextBtn.appendChild(document.createTextNode('Continue'));
+      nextBtn.addEventListener('click', goExhibit);
+    } else if (state.view === 'exhibit'){
+      backBtn.addEventListener('click', goComparison);
+      nextBtn.appendChild(document.createTextNode('To situations'));
+      nextBtn.addEventListener('click', goScenarioHub);
+    }
+
+    footer.appendChild(backBtn);
+    footer.appendChild(nextBtn);
+    app.appendChild(footer);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
